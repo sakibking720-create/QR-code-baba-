@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code BABA — Every Scan, Sealed in Gold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --black:#08070a;
+    --surface:#131114;
+    --surface-2:#1c191d;
+    --line:#332c1e;
+    --gold:#d4af37;
+    --gold-bright:#f2cf5e;
+    --gold-soft:#8a6d1f;
+    --cream:#f3ecd8;
+    --text-dim:#a89f8f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--cream);
+    font-family:'Manrope',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(212,175,55,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(212,175,55,0.06), transparent 60%);
+  }
+  a{color:inherit;text-decoration:none;}
+  .display{font-family:'Cinzel',serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  img,svg{display:block;}
+  :focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(8,7,10,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px;margin:0 auto;padding:16px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-mark{
+    width:34px;height:34px;border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel',serif;font-weight:700;color:var(--gold-bright);
+    font-size:13px;
+    box-shadow:0 0 12px rgba(212,175,55,0.35) inset;
+  }
+  .logo-text{font-family:'Cinzel',serif;font-weight:700;font-size:18px;letter-spacing:0.04em;color:var(--cream);}
+  .logo-text span{color:var(--gold-bright);}
+  .nav-links{display:flex;align-items:center;gap:32px;}
+  .nav-links a{font-size:14px;color:var(--text-dim);font-weight:600;transition:color .2s;}
+  .nav-links a:hover{color:var(--gold-bright);}
+  .nav-cta{
+    padding:10px 20px;border-radius:999px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold-soft));
+    color:#161207;font-weight:800;font-size:13.5px;letter-spacing:.02em;
+    box-shadow:0 4px 18px rgba(212,175,55,0.25);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 6px 22px rgba(212,175,55,0.4);}
+  .nav-menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;color:var(--cream);width:38px;height:38px;font-size:18px;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:64px 0 90px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;
+    color:var(--gold-bright); text-transform:uppercase;
+    border:1px solid var(--line); padding:6px 14px; border-radius:999px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 8px var(--gold-bright);}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
+  .hero h1{
+    font-family:'Cinzel',serif; font-weight:700;
+    font-size:clamp(34px,4.3vw,54px); line-height:1.12; letter-spacing:.005em;
+    color:var(--cream); margin-bottom:20px;
+  }
+  .hero h1 em{font-style:normal;color:var(--gold-bright);}
+  .hero p.lede{font-size:16.5px;color:var(--text-dim);max-width:46ch;margin-bottom:30px;}
+  .hero-stats{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap;}
+  .stat b{display:block;font-family:'Cinzel',serif;font-size:26px;color:var(--gold-bright);}
+  .stat span{font-size:12.5px;color:var(--text-dim);letter-spacing:.03em;}
+
+  /* ---------- GENERATOR CARD ---------- */
+  .gen-card{
+    background:linear-gradient(180deg,var(--surface),var(--surface-2));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+    position:relative;
+  }
+  .gen-card::before{
+    content:""; position:absolute; inset:0; border-radius:20px; padding:1px;
+    background:linear-gradient(135deg, rgba(212,175,55,0.5), transparent 30%, transparent 70%, rgba(212,175,55,0.35));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events:none;
+  }
+  .tabs{display:flex;gap:6px;background:var(--black);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:18px;overflow-x:auto;}
+  .tab-btn{
+    flex:1; white-space:nowrap; padding:9px 12px; border:none; background:transparent;
+    color:var(--text-dim); font-family:'Manrope',sans-serif; font-weight:700; font-size:12.5px;
+    border-radius:8px; cursor:pointer; transition:all .15s ease;
+  }
+  .tab-btn.active{background:var(--gold); color:#161207;}
+
+  .field-group{display:none;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .field-group.active{display:flex;}
+  .field-row{display:flex;gap:10px;}
+  .field-row > *{flex:1;}
+  label{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);font-weight:700;margin-bottom:5px;display:block;}
+  input[type=text], input[type=url], input[type=tel], input[type=email], input[type=password], textarea, select{
+    width:100%; background:var(--black); border:1px solid var(--line); color:var(--cream);
+    padding:11px 13px; border-radius:9px; font-family:'Manrope',sans-serif; font-size:14px;
+    transition:border-color .15s ease;
+  }
+  textarea{resize:vertical;min-height:78px;}
+  input:focus, textarea:focus, select:focus{border-color:var(--gold);}
+  select{cursor:pointer;}
+
+  .customize{
+    border-top:1px solid var(--line); padding-top:16px; margin-top:4px;
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  .customize-full{grid-column:1/-1;}
+  .swatches{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .swatch{
+    width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;
+    box-shadow:0 0 0 1px var(--line);
+  }
+  .swatch.selected{border-color:var(--gold-bright); transform:scale(1.12);}
+  .swatch-custom{position:relative;overflow:hidden;}
+  .swatch-custom input[type=color]{position:absolute;inset:-4px;width:34px;height:34px;border:none;padding:0;cursor:pointer;background:none;}
+  .range-row{display:flex;align-items:center;gap:12px;}
+  input[type=range]{flex:1;accent-color:var(--gold);}
+  .range-val{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--gold-bright);width:52px;text-align:right;}
+
+  .generate-out{
+    margin-top:22px; display:flex; flex-direction:column; align-items:center; gap:16px;
+  }
+  .medallion{
+    position:relative; padding:18px; border-radius:16px;
+    background:radial-gradient(circle at 50% 30%, #1d1a12, #0c0a08 75%);
+    border:1px solid var(--gold-soft);
+    box-shadow:0 0 0 1px rgba(212,175,55,0.15), 0 0 40px rgba(212,175,55,0.12), inset 0 0 24px rgba(0,0,0,0.6);
+  }
+  .medallion::before, .medallion::after{
+    content:""; position:absolute; width:14px; height:14px; border:1.5px solid var(--gold);
+  }
+  .medallion::before{top:6px;left:6px;border-right:none;border-bottom:none;}
+  .medallion::after{bottom:6px;right:6px;border-left:none;border-top:none;}
+  #qrcode{background:#fff;border-radius:4px;overflow:hidden;line-height:0;}
+  #qrcode img, #qrcode canvas{display:block;}
+
+  .stamp{
+    position:absolute; top:50%; left:50%; width:120px; height:120px;
+    transform:translate(-50%,-50%) scale(0.3) rotate(-25deg); opacity:0; pointer-events:none;
+    border:3px solid var(--gold-bright); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    background:rgba(8,7,10,0.55); backdrop-filter:blur(1px);
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:.08em; color:var(--gold-bright);
+    box-shadow:0 0 30px rgba(212,175,55,0.6);
+  }
+  .stamp.play{animation:stampDown .9s cubic-bezier(.2,1.4,.4,1) forwards;}
+  @keyframes stampDown{
+    0%{transform:translate(-50%,-50%) scale(0.3) rotate(-25deg); opacity:0;}
+    55%{transform:translate(-50%,-50%) scale(1.05) rotate(-8deg); opacity:1;}
+    75%{transform:translate(-50%,-50%) scale(0.96) rotate(-8deg); opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(0.96) rotate(-8deg); opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stamp.play{animation:none;}
+  }
+
+  .actions{display:flex; gap:12px; width:100%;}
+  .btn{
+    flex:1; padding:13px 18px; border-radius:10px; border:none; cursor:pointer;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:14px; letter-spacing:.01em;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn-gold{background:linear-gradient(180deg,var(--gold-bright),var(--gold-soft)); color:#161207; box-shadow:0 6px 20px rgba(212,175,55,0.28);}
+  .btn-gold:hover{transform:translateY(-1px); box-shadow:0 8px 26px rgba(212,175,55,0.42);}
+  .btn-ghost{background:transparent;border:1px solid var(--line); color:var(--cream);}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}
+  .hint{font-size:12px;color:var(--text-dim);text-align:center;}
+
+  /* ---------- FEATURES ---------- */
+  .section{padding:90px 0;}
+  .section-head{max-width:560px;margin-bottom:48px;}
+  .kicker{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:var(--gold-bright);text-transform:uppercase;margin-bottom:12px;}
+  .section-head h2{font-family:'Cinzel',serif;font-size:clamp(26px,3vw,36px);color:var(--cream);margin-bottom:12px;}
+  .section-head p{color:var(--text-dim);font-size:15.5px;}
+  .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .feature-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:26px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .feature-card:hover{border-color:var(--gold-soft); transform:translateY(-3px);}
+  .feature-icon{
+    width:42px;height:42px;border-radius:10px;background:rgba(212,175,55,0.1);
+    border:1px solid var(--gold-soft); display:flex;align-items:center;justify-content:center;
+    color:var(--gold-bright); font-size:19px; margin-bottom:16px;
+  }
+  .feature-card h3{font-family:'Cinzel',serif;font-size:16.5px;color:var(--cream);margin-bottom:8px;font-weight:600;}
+  .feature-card p{font-size:13.8px;color:var(--text-dim);}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;}
+  .step{padding:0 24px;position:relative;}
+  .step:not(:last-child)::after{
+    content:""; position:absolute; top:26px; right:-10px; width:20px; height:1px;
+    background:repeating-linear-gradient(90deg,var(--gold-soft) 0 6px, transparent 6px 12px);
+    display:block;
+  }
+  .step-num{font-family:'Cinzel',serif;font-size:14px;color:var(--gold-bright);border:1px solid var(--gold-soft);
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .step h3{font-family:'Cinzel',serif;font-size:17px;color:var(--cream);margin-bottom:8px;}
+  .step p{font-size:13.8px;color:var(--text-dim);}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:48px 0 32px;}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-top:1px solid var(--line);padding-top:28px;}
+  .footer-tag{font-size:12.5px;color:var(--text-dim);}
+  .footer-tag b{color:var(--gold-bright);}
+
+  @media (max-width: 880px){
+    .hero-grid{grid-template-columns:1fr;}
+    .feature-grid{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:1fr;gap:28px;}
+    .step:not(:last-child)::after{display:none;}
+    .nav-links{position:fixed;top:66px;left:0;right:0;background:var(--black);border-bottom:1px solid var(--line);
+      flex-direction:column;padding:18px 28px;gap:18px;display:none;}
+    .nav-links.open{display:flex;}
+    .nav-menu-btn{display:block;}
+  }
+  @media (max-width: 560px){
+    .feature-grid{grid-template-columns:1fr;}
+    .customize{grid-template-columns:1fr;}
+    .hero-stats{gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark">QB</div>
+      <div class="logo-text">QR CODE <span>BABA</span></div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#generator">Generator</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it Works</a>
+      <a href="#generator" class="nav-cta">Start Generating</a>
+    </div>
+    <button class="nav-menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">100% Free · No Sign-up</div>
+      <h1>Every scan begins<br>with a seal of <em>gold</em>.</h1>
+      <p class="lede">QR Code BABA is your master craftsman for QR codes — links, text, Wi-Fi, contact cards and more, generated instantly and finished with a touch of gold.</p>
+      <div class="hero-stats">
+        <div class="stat"><b>6</b><span>Data Types</span></div>
+        <div class="stat"><b>4</b><span>Error Levels</span></div>
+        <div class="stat"><b>∞</b><span>Free Downloads</span></div>
+      </div>
+    </div>
+
+    <div class="gen-card">
+      <div class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="link">Link</button>
+        <button class="tab-btn" data-tab="text">Text</button>
+        <button class="tab-btn" data-tab="email">Email</button>
+        <button class="tab-btn" data-tab="phone">Phone</button>
+        <button class="tab-btn" data-tab="wifi">Wi-Fi</button>
+      </div>
+
+      <div class="field-group active" data-group="link">
+        <div>
+          <label for="linkInput">Destination URL</label>
+          <input type="url" id="linkInput" placeholder="https://yourbrand.com" value="https://qrcodebaba.example">
+        </div>
+      </div>
+
+      <div class="field-group" data-group="text">
+        <div>
+          <label for="textInput">Your Text</label>
+          <textarea id="textInput" placeholder="Write anything — a note, a quote, a message.">Welcome to QR Code BABA</textarea>
+        </div>
+      </div>
+
+      <div class="field-group" data-group="email">
+        <div class="field-row">
+          <div>
+            <label for="emailTo">To</label>
+            <input type="email" id="emailTo" placeholder="hello@brand.com">
+          </div>
+        </div>
+        <div>
+          <label for="emailSubject">Subject</label>
+          <input type="text" id="emailSubject" placeholder="Let's talk">
+        </div>
+        <div>
+          <label for="emailBody">Message</label>
+          <textarea id="emailBody" placeholder="Optional message body"></textarea>
+        </div>
+      </div>
+
+      <div class="field-group" data-group="phone">
+        <div>
+          <label for="phoneInput">Phone Number</label>
+          <input type="tel" id="phoneInput" placeholder="+1 555 010 2030">
+        </div>
+      </div>
+
+      <div class="field-group" data-group="wifi">
+        <div class="field-row">
+          <div>
+            <label for="wifiSsid">Network Name (SSID)</label>
+            <input type="text" id="wifiSsid" placeholder="Baba's Wifi">
+          </div>
+          <div>
+            <label for="wifiEnc">Security</label>
+            <select id="wifiEnc">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="wifiPass">Password</label>
+          <input type="password" id="wifiPass" placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="customize">
+        <div>
+          <label>Code Color</label>
+          <div class="swatches" id="fgSwatches">
+            <span class="swatch selected" style="background:#d4af37" data-color="#d4af37"></span>
+            <span class="swatch" style="background:#0a0a0a" data-color="#0a0a0a"></span>
+            <span class="swatch" style="background:#f3ecd8" data-color="#f3ecd8"></span>
+            <label class="swatch swatch-custom" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)">
+              <input type="color" id="fgCustom" value="#d4af37">
+            </label>
+          </div>
+        </div>
+        <div>
+          <label>Background</label>
+          <div class="swatches" id="bgSwatches">
+            <span class="swatch selected" style="background:#ffffff;box-shadow:0 0 0 1px #444" data-color="#ffffff"></span>
+            <span class="swatch" style="background:#0a0a0a" data-color="#0a0a0a"></span>
+            <span class="swatch" style="background:#f3ecd8" data-color="#f3ecd8"></span>
+            <label class="swatch swatch-custom" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)">
+              <input type="color" id="bgCustom" value="#ffffff">
+            </label>
+          </div>
+        </div>
+        <div>
+          <label for="sizeRange">Size</label>
+          <div class="range-row">
+            <input type="range" id="sizeRange" min="150" max="400" step="10" value="240">
+            <span class="range-val" id="sizeVal">240px</span>
+          </div>
+        </div>
+        <div>
+          <label for="errLevel">Error Correction</label>
+          <select id="errLevel">
+            <option value="L">Low (7%)</option>
+            <option value="M" selected>Medium (15%)</option>
+            <option value="Q">Quartile (25%)</option>
+            <option value="H">High (30%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="generate-out">
+        <div class="medallion">
+          <div id="qrcode"></div>
+          <div class="stamp" id="stamp">BABA'S<br>SEAL</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-gold" id="downloadBtn">⬇ Download PNG</button>
+          <button class="btn btn-ghost" id="resetBtn">Reset</button>
+        </div>
+        <div class="hint">Updates live as you type — nothing leaves your browser.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Craftsmanship</div>
+      <h2>Built for people who care how it looks.</h2>
+      <p>Every feature you'd expect from a premium generator, none of the paywalls.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Generation</h3>
+        <p>Your QR code updates the moment you stop typing — no "generate" button required.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <h3>Gold-Level Customization</h3>
+        <p>Choose code and background colors, from classic gold to fully custom hex values.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Adjustable Error Correction</h3>
+        <p>Pick from four correction levels so your code still scans even if part of it is covered.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔓</div>
+        <h3>No Sign-up, No Limits</h3>
+        <p>Generate and download as many codes as you like. No account, no watermark, no cost.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📶</div>
+        <h3>Six Data Types</h3>
+        <p>Links, plain text, email, phone numbers, and Wi-Fi credentials — all in one place.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <h3>High-Res Download</h3>
+        <p>Export a crisp PNG sized for print, packaging, or business cards, up to 400px.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section how" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Process</div>
+      <h2>Three steps to your sealed code.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Enter your content</h3>
+        <p>Pick a type — link, text, email, phone, or Wi-Fi — and fill in the details.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Customize the finish</h3>
+        <p>Set your colors, size, and error correction until it matches your brand.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Download &amp; stamp it</h3>
+        <p>Save your PNG, sealed with the BABA mark, and put it to work anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="logo">
+      <div class="logo-mark">QB</div>
+      <div class="logo-text">QR CODE <span>BABA</span></div>
+    </div>
+    <div class="footer-tag">Crafted in <b>black &amp; gold</b> · Every code, sealed with trust.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- mobile menu ----
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', function(){
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ navLinks.classList.remove('open'); });
+  });
+
+  // ---- tabs ----
+  var currentTab = 'link';
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var groups = document.querySelectorAll('.field-group');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentTab = btn.getAttribute('data-tab');
+      groups.forEach(function(g){
+        g.classList.toggle('active', g.getAttribute('data-group') === currentTab);
+      });
+      renderQR();
+    });
+  });
+
+  // ---- inputs ----
+  var ids = ['linkInput','textInput','emailTo','emailSubject','emailBody','phoneInput','wifiSsid','wifiEnc','wifiPass'];
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', renderQR);
+    el.addEventListener('change', renderQR);
+  });
+
+  function buildData(){
+    switch(currentTab){
+      case 'link': {
+        var v = document.getElementById('linkInput').value.trim();
+        return v || 'https://qrcodebaba.example';
+      }
+      case 'text': {
+        var v = document.getElementById('textInput').value.trim();
+        return v || 'QR Code BABA';
+      }
+      case 'email': {
+        var to = document.getElementById('emailTo').value.trim();
+        var subj = encodeURIComponent(document.getElementById('emailSubject').value.trim());
+        var body = encodeURIComponent(document.getElementById('emailBody').value.trim());
+        if(!to) return 'mailto:';
+        return 'mailto:' + to + '?subject=' + subj + '&body=' + body;
+      }
+      case 'phone': {
+        var v = document.getElementById('phoneInput').value.trim();
+        return v ? 'tel:' + v.replace(/\s+/g,'') : 'tel:';
+      }
+      case 'wifi': {
+        var ssid = document.getElementById('wifiSsid').value.trim();
+        var enc = document.getElementById('wifiEnc').value;
+        var pass = document.getElementById('wifiPass').value;
+        var passPart = enc === 'nopass' ? '' : 'P:' + pass + ';';
+        return 'WIFI:T:' + enc + ';S:' + ssid + ';' + passPart + ';';
+      }
+      default: return 'QR Code BABA';
+    }
+  }
+
+  // ---- colors & size ----
+  var fgColor = '#d4af37';
+  var bgColor = '#ffffff';
+  var size = 240;
+  var errLevelMap = { L: 'L', M: 'M', Q: 'Q', H: 'H' };
+
+  function setupSwatches(containerId, customId, isFg){
+    var container = document.getElementById(containerId);
+    var swatches = container.querySelectorAll('.swatch:not(.swatch-custom)');
+    swatches.forEach(function(sw){
+      sw.addEventListener('click', function(){
+        swatches.forEach(function(s){ s.classList.remove('selected'); });
+        sw.classList.add('selected');
+        var color = sw.getAttribute('data-color');
+        if(isFg){ fgColor = color; } else { bgColor = color; }
+        document.getElementById(customId).value = color;
+        renderQR();
+      });
+    });
+    document.getElementById(customId).addEventListener('input', function(e){
+      swatches.forEach(function(s){ s.classList.remove('selected'); });
+      var color = e.target.value;
+      if(isFg){ fgColor = color; } else { bgColor = color; }
+      renderQR();
+    });
+  }
+  setupSwatches('fgSwatches','fgCustom', true);
+  setupSwatches('bgSwatches','bgCustom', false);
+
+  var sizeRange = document.getElementById('sizeRange');
+  var sizeVal = document.getElementById('sizeVal');
+  sizeRange.addEventListener('input', function(){
+    size = parseInt(sizeRange.value, 10);
+    sizeVal.textContent = size + 'px';
+    renderQR();
+  });
+
+  document.getElementById('errLevel').addEventListener('change', renderQR);
+
+  // ---- QR rendering ----
+  var qrEl = document.getElementById('qrcode');
+  var qrInstance = null;
+
+  function correctLevelConst(letter){
+    switch(letter){
+      case 'L': return QRCode.CorrectLevel.L;
+      case 'Q': return QRCode.CorrectLevel.Q;
+      case 'H': return QRCode.CorrectLevel.H;
+      default: return QRCode.CorrectLevel.M;
+    }
+  }
+
+  var debounceTimer = null;
+  function renderQR(){
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function(){
+      var data = buildData();
+      var level = document.getElementById('errLevel').value;
+      qrEl.innerHTML = '';
+      qrInstance = new QRCode(qrEl, {
+        text: data,
+        width: size,
+        height: size,
+        colorDark: fgColor,
+        colorLight: bgColor,
+        correctLevel: correctLevelConst(level)
+      });
+    }, 120);
+  }
+
+  // ---- download ----
+  document.getElementById('downloadBtn').addEventListener('click', function(){
+    var canvas = qrEl.querySelector('canvas');
+    var img = qrEl.querySelector('img');
+    var dataUrl;
+    if(canvas){
+      dataUrl = canvas.toDataURL('image/png');
+    } else if(img){
+      dataUrl = img.src;
+    }
+    if(dataUrl){
+      var link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'qrcode-baba.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    var stamp = document.getElementById('stamp');
+    stamp.classList.remove('play');
+    void stamp.offsetWidth;
+    stamp.classList.add('play');
+  });
+
+  // ---- reset ----
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    document.getElementById('linkInput').value = 'https://qrcodebaba.example';
+    document.getElementById('textInput').value = 'Welcome to QR Code BABA';
+    document.getElementById('emailTo').value = '';
+    document.getElementById('emailSubject').value = '';
+    document.getElementById('emailBody').value = '';
+    document.getElementById('phoneInput').value = '';
+    document.getElementById('wifiSsid').value = '';
+    document.getElementById('wifiPass').value = '';
+    document.getElementById('wifiEnc').value = 'WPA';
+    fgColor = '#d4af37'; bgColor = '#ffffff'; size = 240;
+    sizeRange.value = 240; sizeVal.textContent = '240px';
+    document.getElementById('errLevel').value = 'M';
+    document.querySelectorAll('#fgSwatches .swatch').forEach(function(s){ s.classList.remove('selected'); });
+    document.querySelector('#fgSwatches .swatch[data-color="#d4af37"]').classList.add('selected');
+    document.querySelectorAll('#bgSwatches .swatch').forEach(function(s){ s.classList.remove('selected'); });
+    document.querySelector('#bgSwatches .swatch[data-color="#ffffff"]').classList.add('selected');
+    renderQR();
+  });
+
+  // initial render
+  renderQR();
+})();
+</script>
+</body>
+</html>
